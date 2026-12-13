@@ -22,6 +22,7 @@ namespace SocketServer.Sockets
         private readonly SocketClient socketClient;
         private readonly int port;
         private readonly int maxConn;
+        private readonly string serverHost;
 
         public ServerSocket(ILogger<ServerSocket> logger, IConfiguration configuration, SocketClient socketClient)
         {
@@ -29,13 +30,14 @@ namespace SocketServer.Sockets
             this.socketClient = socketClient;
             this.port = int.Parse(configuration["port"] ?? "2000");
             this.maxConn = int.Parse(configuration["maxConn"] ?? "100");
+            this.serverHost = configuration["host"] ?? "127.0.0.1";
         }
 
         public void StartListening()
         {
 
             IPHostEntry ipHostInfo = Dns.GetHostEntry(Dns.GetHostName());
-            IPAddress ipAddress = IPAddress.Parse("127.0.0.1");
+            IPAddress ipAddress = IPAddress.Parse(this.serverHost);
             IPEndPoint localEndPoint = new IPEndPoint(ipAddress, port);
 
             Socket listener = new Socket(ipAddress.AddressFamily,
